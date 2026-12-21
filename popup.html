@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>클립 담기</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="options.css">
+  <script type="module" src="popup.js"></script>
+  <script type="module" src="options.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18.5V5.7A1.7 1.7 0 0 1 4.7 4H10l2.2 2.5h7.1A1.7 1.7 0 0 1 21 8.2v2.3M3 19l2.8-8h16L19 20H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m10 13.8 4-4m-5.7.1-3.7 3.7a4.1 4.1 0 0 0 5.8 5.8l3.7-3.7m1.6-1.6 3.7-3.7a4.1 4.1 0 0 0-5.8-5.8L10 8.2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.8 4.8L19 7"/></symbol>
+    <symbol id="error" viewBox="0 0 24 24"><path d="M12 4.5v9M12 18v.3"/></symbol>
+    <symbol id="wait" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.9 8"/></symbol>
+  </svg>
+  <header>
+    <img src="icons/48.png" alt="" width="32" height="32">
+    <h1>클립 담기</h1>
+    <button id="open" title="Chrome 다운로드 폴더 열기"><svg><use href="#folder"/></svg>다운로드 폴더</button>
+  </header>
+  <section id="update" role="status" hidden>
+    <strong>새 버전을 적용해 주세요</strong>
+    <p>팝업이 닫히면 툴바 아이콘을 다시 누르세요. 저장 내역과 설정은 유지됩니다.</p>
+    <div><span id="versions"></span><button type="button" id="reload-extension">새 버전 적용</button></div>
+  </section>
+  <nav role="tablist" aria-label="클립 담기">
+    <button type="button" role="tab" id="tab-history" aria-controls="history" aria-selected="true">저장 내역 <span id="count">0</span></button>
+    <button type="button" role="tab" id="tab-location" aria-controls="location" aria-selected="false" tabindex="-1">저장 위치</button>
+  </nav>
+  <div id="history" role="tabpanel" aria-labelledby="tab-history">
+  <main>
+    <div class="heading" id="tools" hidden>
+      <button id="clear" hidden title="저장한 파일은 그대로 유지합니다">완료 내역 지우기</button>
+    </div>
+    <section id="empty">
+      <svg class="art" viewBox="0 0 148 78" aria-hidden="true">
+        <path d="M8 38h132" stroke="#344348" stroke-dasharray="2 4"/>
+        <rect x="42" y="10" width="68" height="49" rx="11" fill="#243535" stroke="#486462" transform="rotate(10 76 34)"/>
+        <rect x="33" y="15" width="74" height="50" rx="11" fill="#193830" stroke="#48d8ae" stroke-width="1.6" transform="rotate(-6 70 40)"/>
+        <path d="M63 30q0-2 2-1l16 7q2 1 0 2L66 48q-2 1-2-1Z" fill="#5befbc"/>
+        <circle cx="104" cy="54" r="14" fill="#54eaba" stroke="#14191c" stroke-width="3"/>
+        <path d="M104 48v9m-4-4 4 4 4-4m-8 7h8" stroke="#0b3029" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h3>아직 저장한 클립이 없어요</h3>
+      <p>치지직 편집기에서 <strong>게시 + MP4 저장</strong>을 누르면<br>인코딩이 끝난 뒤 자동으로 저장돼요.</p>
+    </section>
+    <ul id="jobs"></ul>
+    <p id="hint" hidden>편집 창을 닫아도 예약된 클립은 계속 처리돼요.</p>
+  </main>
+  <footer>
+    <form id="manual">
+      <label for="url"><svg><use href="#link"/></svg>클립 주소로 저장</label>
+      <div class="entry">
+        <input id="url" type="text" placeholder="https://chzzk.naver.com/clips/…" required spellcheck="false" autocomplete="off" maxlength="2000">
+        <button type="submit">저장</button>
+      </div>
+    </form>
+    <p id="message" role="status" hidden></p>
+    <div class="path">저장 위치<span id="destination">다운로드 / CHZZK</span>
+      <button id="change-path" type="button" aria-label="저장 위치 변경">변경</button>
+    </div>
+  </footer>
+  </div>
+  <div id="location" role="tabpanel" aria-labelledby="tab-location" hidden>
+    <div class="current"><svg><use href="#folder"/></svg><span>현재 위치</span><strong id="current">불러오는 중…</strong></div>
+    <form id="path-form">
+      <fieldset id="settings" disabled>
+        <legend>저장 방식 선택</legend>
+        <section>
+          <label class="method"><input type="radio" name="mode" id="browser" checked>Chrome 다운로드 폴더</label>
+          <label class="folder-input" for="subfolder"><span>다운로드 /</span>
+            <input id="subfolder" type="text" spellcheck="false" autocomplete="off" placeholder="하위 폴더 (선택)" aria-label="하위 폴더" aria-describedby="example">
+          </label>
+          <p id="example">방송/클립처럼 입력하세요. 비워 두면 다운로드 폴더에 바로 저장됩니다.</p>
+        </section>
+        <section>
+          <label class="method"><input type="radio" name="mode" id="local">폴더 직접 선택</label>
+          <div class="picker">
+            <button id="pick" type="button">폴더 선택</button>
+            <span id="picked">선택한 폴더가 없어요</span>
+          </div>
+          <p>다른 드라이브도 선택할 수 있어요. Chrome에서 선택한 폴더에 파일을 쓸 수 있도록 허용해 주세요.</p>
+          <button id="grant" class="text" type="button" hidden>폴더 권한 다시 허용</button>
+        </section>
+        <div class="actions">
+          <button id="restore" type="button" class="text">기본값으로 되돌리기</button>
+          <button id="apply" type="submit">설정 저장</button>
+        </div>
+      </fieldset>
+    </form>
+    <p id="result" role="status" aria-live="polite">새 예약과 재시도부터 적용됩니다.</p>
+  </div>
+  <template id="row">
+    <li>
+      <span class="status"><svg><use/></svg></span>
+      <div class="copy">
+        <h3></h3>
+        <p class="meta"></p>
+        <p class="detail" hidden></p>
+      </div>
+      <button class="job-action" hidden></button>
+    </li>
+  </template>
+</body>
+</html>

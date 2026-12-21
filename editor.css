@@ -1,0 +1,55 @@
+/* Keep all layout changes local to the editor's submit row. */
+:has(> #chz-save-mp4) {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+#chz-save-mp4 {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 19px;
+  min-width: 176px;
+  height: 47px;
+  border-radius: 9px;
+  border: 1px solid #00a581;
+  background: #112f29;
+  color: #62f5c6;
+  font: 700 15px/20px "Pretendard", "Malgun Gothic", sans-serif;
+  letter-spacing: -.4px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+#chz-save-mp4::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  clip-path: polygon(44% 5%,56% 5%,56% 49%,74% 31%,82% 39%,50% 71%,18% 39%,26% 31%,44% 49%,44% 5%,0 5%,0 65%,12% 65%,12% 83%,88% 83%,88% 65%,100% 65%,100% 95%,0 95%,0 5%);
+}
+#chz-save-mp4:hover:enabled { background: #16453a; border-color: #47e6bc; }
+#chz-save-mp4:disabled { cursor: default; opacity: .46; }
+#chz-save-mp4:focus-visible { outline: 3px solid #2bba94; outline-offset: 3px; }
+#chz-save-toast {
+  position: fixed;
+  z-index: 2147483647;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  max-width: 90vw;
+  border: 1px solid #ffffff24;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #19201f;
+  color: #fff;
+  font: 600 14px/1.45 "Pretendard", "Malgun Gothic", sans-serif;
+  box-shadow: 0 6px 24px #0003;
+}
+#chz-save-toast[data-state="success"] { color: #6affce; }
+#chz-save-toast[data-state="warning"] { color: #ffcc8b; }

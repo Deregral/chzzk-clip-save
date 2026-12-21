@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "클립 담기 · 치지직 MP4 저장",
+  "short_name": "클립 담기",
+  "version": "1.1.1",
+  "minimum_chrome_version": "120",
+  "description": "치지직 기본 클립 편집기에서 ‘게시 + MP4 저장’을 선택한 클립만 인코딩 후 다운로드합니다. 비공식 도구입니다.",
+  "permissions": ["downloads", "storage", "alarms"],
+  "host_permissions": [
+    "https://api.chzzk.naver.com/*",
+    "https://apis.naver.com/*"
+  ],
+  "content_scripts": [{
+    "matches": ["https://chzzk.naver.com/clip-editor*"],
+    "js": ["editor.js"],
+    "css": ["editor.css"],
+    "run_at": "document_idle"
+  }],
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "클립 담기 · 저장 내역",
+    "default_popup": "popup.html"
+  }
+}
